@@ -76,6 +76,33 @@ export async function verifySession(value: string | undefined | null): Promise<S
   const expected = toBase64Url(await hmac(body));
   if (!timingSafeEqual(expected, signature)) return null;
 
+  return readPayload(body);
+}
+
+/**
+ * Read the cookie payload WITHOUT checking the signature.
+ *
+ * Used only by the Edge middleware to decide which panel to render. It is not
+ * an authorization check: on Vercel the Edge bundle inlines `AUTH_SECRET` at
+ * build time while route handlers/handlers read it at request time, and the
+ * two can disagree. When that happens a perfectly valid cookie must still be
+ * able to navigate, otherwise every panel bounces back to /login (a redirect
+ * loop). Safety comes from the real checks further in:
+ *   - lib/page-guard.ts verifies the signature in the Node runtime on every
+ *     page render (`getCurrentUser` -> `verifySession`),
+ *   - lib/guard.ts re-reads the role AND the block flag from MongoDB on every
+ *     API request.
+ * A forged role here therefore buys a redirect into a page that immediately
+ * rejects it, never any data.
+ */
+export function readSessionUnsigned(value: string | undefined | null): SessionPayload | null {
+  if (!value) return null;
+  const [body] = value.split(".");
+  if (!body) return null;
+  return readPayload(body);
+}
+
+function readPayload(body: string): SessionPayload | null {
   try {
     const parsed = JSON.parse(new TextDecoder().decode(fromBase64Url(body))) as SessionPayload;
     if (!parsed || typeof parsed.uid !== "number" || typeof parsed.exp !== "number") return null;

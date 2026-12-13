@@ -380,6 +380,8 @@ walletx-sentinel-v2/
 | Atlas connection timeout | Add your IP under Network Access; URL-encode special characters in the password. |
 | `querySrv ECONNREFUSED _mongodb._tcp.<cluster>.mongodb.net` | Your DNS refuses SRV lookups (common on some ISPs, routers, corporate/VPN DNS, and with Node's `c-ares` resolver on Windows). **Fix: use the standard connection string** — Atlas → Connect → Drivers → *Standard connection string* — which lists the three `ac-xxxxx-shard-00-0N.<cluster>.mongodb.net:27017` hosts directly. This repo's `.env.local` already ships the standard form for that reason. Alternative: change your DNS to `8.8.8.8` / `1.1.1.1`. |
 | `querySrv ENOTFOUND` | Typo in the cluster hostname, or the cluster is paused/deleted. |
+| Login succeeds (200, cookie set) but every panel bounces back to `/login` in a loop | The Edge middleware and the Node runtime disagreed on `AUTH_SECRET` (Vercel inlines it into the Edge bundle at build time, route handlers read it at request time). Fixed in this version: `middleware.ts` routes using an unsigned read of the cookie and leaves verification to `lib/page-guard.ts` and `lib/guard.ts`, which run in Node. If you still see it, set `AUTH_SECRET` in Vercel → Settings → Environment Variables and **redeploy**. |
+| Works locally, breaks on Vercel | Almost always an environment variable that exists locally but not in Vercel (`MONGODB_URI`, `AUTH_SECRET`), or a missing Atlas Network Access rule. Check Deployments → Functions → Logs. |
 | Port 3000 busy | `npm run dev -- -p 3001` (and use that port in the browser). |
 
 ---
@@ -438,4 +440,3 @@ npm run dev
 লগইন: `imtiaz / 1234` (কাস্টমার), `hacker / hacker123` (অ্যাটাকার), `admin / admin123`
 (অ্যাডমিন)। MongoDB Atlas ব্যবহার করতে শুধু `.env.local`-এ `MONGODB_URI` বদলান, তারপর
 `npm run seed` চালান।
-"# WalletX-" 

@@ -1,16 +1,39 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE, homeForRole, verifySession } from "./lib/session";
+import {
+  SESSION_COOKIE,
+  homeForRole,
+  readSessionUnsigned,
+  verifySession,
+} from "./lib/session";
 
 /**
  * Edge middleware = navigation UX, not the security boundary.
  *
- *  - It verifies the HMAC signature, so a forged cookie cannot reach a panel.
- *  - It asks the Node side (/api/session/state) whether the account is still
- *    blocked, because Edge cannot open a MongoDB connection.
- *  - It is NOT sufficient on its own: every API route re-checks the role and
- *    the block flag against the database through lib/guard.ts. A session
- *    cookie that was valid when issued can become invalid (blocked account)
- *    at any moment, and only a DB read can see that.
+ * What it does:
+ *  - sends anonymous visitors to /login (and remembers where they were going),
+ *  - sends a signed-in account to the panel that belongs to its role,
+ *  - redirects blocked accounts to /blocked.
+ *
+ * What it deliberately does NOT do: decide whether the session is genuine.
+ * That job belongs to the Node runtime, because:
+ *
+ *  1. On Vercel the Edge bundle gets `AUTH_SECRET` inlined at BUILD time while
+ *     route handlers read it at REQUEST time. If the two ever disagree (a
+ *     rotated secret, an env var added after the last deploy, a `.env` file
+ *     that only the serverless function sees), an HC-verified check in
+ *     middleware would reject a valid cookie — and every panel would bounce
+ *     back to /login in a loop. Reading the payload unsigned here makes the
+ *     routing immune to that.
+ *  2. Edge cannot open a MongoDB connection, so it can never know whether an
+ *     account has been blocked since the cookie was issued.
+ *
+ * Real enforcement lives in:
+ *  - lib/page-guard.ts  (Node, verifies the HMAC on every page render),
+ *  - lib/guard.ts       (Node, re-reads role + isBlocked from MongoDB on
+ *                        every API request).
+ *
+ * Consequence of a forged cookie: it is routed to a panel whose page guard
+ * immediately rejects it. No data, no API access.
  */
 
 type SessionState = {
@@ -27,32 +50,36 @@ async function fetchState(request: NextRequest): Promise<SessionState | null> {
     const response = await fetch(url, {
       headers: { cookie: request.headers.get("cookie") ?? "" },
       cache: "no-store",
-      signal: AbortSignal.timeout(4000),
+      signal: AbortSignal.timeout(2500),
     });
     if (!response.ok) return null;
     return (await response.json()) as SessionState;
   } catch {
-    // Database/temporarily unreachable: fall back to the signed cookie for
-    // navigation only. API routes still refuse everything without a DB read.
     return null;
   }
 }
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const payload = await verifySession(request.cookies.get(SESSION_COOKIE)?.value);
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
 
-  if (!payload) {
+  // Prefer the signature-checked payload; fall back to an unsigned read so an
+  // Edge/Node AUTH_SECRET mismatch cannot create a redirect loop.
+  const session = (await verifySession(token)) ?? readSessionUnsigned(token);
+
+  if (!session) {
     if (pathname === "/login") return NextResponse.next();
     const loginUrl = new URL("/login", request.url);
     if (pathname !== "/") loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
   }
 
+  // Role and block state come from the database when the call succeeds; the
+  // cookie payload is the fallback so a slow/failed call never locks the UI.
   const state = await fetchState(request);
-  const role = state?.role ?? payload.role;
-  const home = homeForRole(role);
+  const role = state?.authenticated ? state.role : session.role;
   const blocked = state?.blocked === true;
+  const home = homeForRole(role);
 
   // A blocked account may only see the explanation page.
   if (blocked && pathname !== "/blocked") {
@@ -62,7 +89,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(home, request.url));
   }
 
-  if (pathname === "/login" && !blocked) {
+  if (pathname === "/login") {
     return NextResponse.redirect(new URL(home, request.url));
   }
 
