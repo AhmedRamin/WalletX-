@@ -1,0 +1,690 @@
+/* ==========================================================================
+   WalletX Sentinel v2 — 2005-era admin UI
+   Plain light-gray page, white boxes with 1px borders, dense bordered tables,
+   flat beveled buttons, blue underlined links. No shadows, gradients, blur,
+   rounded corners or animations. Everything sized for a projector.
+   ========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #f0f0f0;
+  color: #111;
+  font: 13px/1.45 Arial, Helvetica, Verdana, Tahoma, sans-serif;
+}
+
+a {
+  color: #0000cc;
+  text-decoration: underline;
+}
+
+a:hover {
+  color: #cc0000;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+/* ---------- top bar ------------------------------------------------------ */
+
+.topbar {
+  background: #2b4a6f;
+  border-bottom: 3px solid #17293d;
+  color: #fff;
+}
+
+.topbar-inner {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  font: bold 18px Arial, Helvetica, sans-serif;
+  letter-spacing: 0.4px;
+  color: #fff;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: #ffe066;
+}
+
+.brand small {
+  display: inline-block;
+  margin-left: 6px;
+  font: normal 11px Arial, sans-serif;
+  color: #b9cee4;
+  letter-spacing: 0;
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.topnav a,
+.topnav button.linklike {
+  color: #fff;
+  text-decoration: none;
+  font: 12px Arial, sans-serif;
+}
+
+.topnav a:hover,
+.topnav button.linklike:hover {
+  color: #ffe066;
+  text-decoration: underline;
+}
+
+.who {
+  color: #cfe0f2;
+  font-size: 11px;
+  border-left: 1px solid #55759a;
+  padding-left: 10px;
+}
+
+.who b {
+  color: #fff;
+}
+
+/* ---------- page shell --------------------------------------------------- */
+
+.shell {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 0 12px 28px;
+}
+
+.pagehead {
+  padding: 14px 0 8px;
+}
+
+.pagehead h1 {
+  margin: 0 0 2px;
+  font: bold 18px Arial, Helvetica, sans-serif;
+  color: #111;
+}
+
+.pagehead p {
+  margin: 0;
+  color: #444;
+  font-size: 12px;
+}
+
+.panel-tag {
+  display: inline-block;
+  border: 1px solid #2b4a6f;
+  background: #e4ecf5;
+  color: #1d3550;
+  font: bold 10px Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 1px 5px;
+  margin-left: 6px;
+  vertical-align: 2px;
+}
+
+/* ---------- boxes -------------------------------------------------------- */
+
+.box {
+  background: #fff;
+  border: 1px solid #999;
+  margin: 0 0 12px;
+}
+
+.box-title {
+  background: #dcdcdc;
+  border-bottom: 1px solid #999;
+  padding: 4px 8px;
+  font: bold 11px Arial, Helvetica, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: #222;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.box-title .sub {
+  font: normal 11px Arial, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #444;
+}
+
+.box-body {
+  padding: 10px;
+}
+
+.box-body.flush {
+  padding: 0;
+}
+
+.box-body.tight {
+  padding: 6px 8px;
+}
+
+/* ---------- tables ------------------------------------------------------- */
+
+table.grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+table.grid th {
+  background: #c0c0c0;
+  border: 1px solid #999;
+  padding: 4px 6px;
+  text-align: left;
+  font: bold 11px Arial, Helvetica, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+table.grid td {
+  border: 1px solid #ccc;
+  padding: 3px 6px;
+  vertical-align: top;
+}
+
+table.grid tbody tr:nth-child(even) td {
+  background: #fafafa;
+}
+
+table.grid tbody tr:hover td {
+  background: #ffffe0;
+}
+
+table.grid td.num,
+table.grid th.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+table.grid td.mid,
+table.grid th.mid {
+  text-align: center;
+}
+
+table.form {
+  border-collapse: collapse;
+}
+
+table.form td {
+  padding: 3px 6px 3px 0;
+  vertical-align: middle;
+}
+
+/* ---------- forms & buttons --------------------------------------------- */
+
+label.lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-bottom: 2px;
+  color: #333;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+select,
+textarea {
+  background: #fff;
+  color: #000;
+  border: 1px solid #7f9db9;
+  padding: 3px 4px;
+  font: 13px Arial, Helvetica, sans-serif;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+select:focus,
+textarea:focus {
+  outline: 1px solid #2b4a6f;
+}
+
+input[disabled],
+select[disabled] {
+  background: #f0f0f0;
+  color: #777;
+}
+
+.btn {
+  background: #e0e0e0;
+  border: 1px solid #888;
+  color: #000;
+  padding: 3px 10px;
+  font: 13px Arial, Helvetica, sans-serif;
+  cursor: pointer;
+  border-radius: 0;
+  text-decoration: none;
+  display: inline-block;
+  line-height: 1.3;
+}
+
+.btn:hover {
+  background: #d2d2d2;
+  border-color: #666;
+}
+
+.btn:active {
+  background: #c6c6c6;
+  border-color: #444;
+}
+
+.btn:disabled {
+  color: #888;
+  background: #ececec;
+  border-color: #bbb;
+  cursor: default;
+}
+
+.btn.small {
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+.btn.danger {
+  background: #f0dede;
+  border-color: #a05050;
+}
+
+.btn.danger:hover {
+  background: #e8cccc;
+}
+
+.btn.primary {
+  background: #dce7f2;
+  border-color: #4a6d94;
+  font-weight: bold;
+}
+
+.btn.primary:hover {
+  background: #cddcec;
+}
+
+.linklike {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: #0000cc;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+.linklike:hover {
+  color: #cc0000;
+}
+
+.formrow {
+  margin-bottom: 8px;
+}
+
+.hint {
+  color: #555;
+  font-size: 11px;
+}
+
+.small {
+  font-size: 11px;
+}
+
+.mono {
+  font-family: "Courier New", Courier, monospace;
+}
+
+/* ---------- messages ----------------------------------------------------- */
+
+.notice {
+  border: 1px solid #999;
+  border-left: 4px solid #2b4a6f;
+  background: #ffffe6;
+  padding: 6px 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.notice.danger {
+  border-left-color: #b00000;
+  background: #ffecec;
+}
+
+.error-box {
+  border: 1px solid #b00000;
+  background: #ffe8e8;
+  color: #800000;
+  padding: 6px 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.ok-box {
+  border: 1px solid #3c7a3c;
+  background: #eaf6ea;
+  color: #1f4d1f;
+  padding: 6px 8px;
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.muted {
+  color: #666;
+}
+
+/* ---------- badges ------------------------------------------------------- */
+
+.badge {
+  display: inline-block;
+  border: 1px solid #888;
+  background: #eee;
+  padding: 0 4px;
+  font: bold 10px Arial, Helvetica, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: #111;
+  white-space: nowrap;
+}
+
+.badge.type {
+  background: #e8e8e8;
+}
+
+.badge.sev-critical {
+  background: #b00000;
+  border-color: #700000;
+  color: #fff;
+}
+
+.badge.sev-high {
+  background: #ff9900;
+  border-color: #9a5c00;
+  color: #000;
+}
+
+.badge.sev-medium {
+  background: #ffee66;
+  border-color: #9a9a00;
+  color: #000;
+}
+
+.badge.blocked {
+  background: #ffe0e0;
+  border-color: #a00000;
+  color: #800000;
+}
+
+.badge.allowed {
+  background: #e8f4e8;
+  border-color: #3c7a3c;
+  color: #1f4d1f;
+}
+
+.status-ok {
+  color: #006600;
+  font-weight: bold;
+}
+
+.status-bad {
+  color: #b00000;
+  font-weight: bold;
+}
+
+.status-warn {
+  color: #8a5a00;
+  font-weight: bold;
+}
+
+/* ---------- stat cards --------------------------------------------------- */
+
+.statgrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.stat {
+  flex: 1 1 150px;
+  background: #fff;
+  border: 1px solid #999;
+  padding: 7px 8px;
+}
+
+.stat .k {
+  font: bold 10px Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #333;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 3px;
+  margin-bottom: 5px;
+  white-space: nowrap;
+}
+
+.stat .v {
+  font: bold 22px Arial, Helvetica, sans-serif;
+  color: #111;
+}
+
+.stat .v small {
+  font: normal 11px Arial, sans-serif;
+  color: #555;
+}
+
+/* ---------- layout helpers ---------------------------------------------- */
+
+.cols {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.col {
+  flex: 1 1 330px;
+  min-width: 280px;
+}
+
+.col.wide {
+  flex: 2 1 480px;
+}
+
+.scroll {
+  max-height: 430px;
+  overflow: auto;
+}
+
+.scroll-tall {
+  max-height: 560px;
+  overflow: auto;
+}
+
+/* ---------- console / raw output ---------------------------------------- */
+
+pre.console {
+  background: #fbfbfb;
+  border: 1px solid #666;
+  padding: 8px;
+  margin: 0;
+  font: 12px/1.42 "Courier New", Courier, monospace;
+  color: #111;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  min-height: 220px;
+  max-height: 430px;
+  overflow: auto;
+}
+
+pre.console .req {
+  color: #000080;
+  font-weight: bold;
+}
+
+pre.console .ok {
+  color: #006600;
+  font-weight: bold;
+}
+
+pre.console .deny {
+  color: #b00000;
+  font-weight: bold;
+}
+
+/* ---------- threat chart ------------------------------------------------- */
+
+.chart-wrap {
+  overflow-x: auto;
+  border: 1px solid #ddd;
+  background: #fcfcfc;
+  padding: 6px;
+}
+
+svg.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 640px;
+}
+
+/* ---------- login / landing --------------------------------------------- */
+
+.login-box {
+  max-width: 430px;
+  margin: 18px auto 0;
+}
+
+.demo-grid {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.demo-card {
+  flex: 1 1 210px;
+  border: 1px solid #999;
+  background: #fcfcfc;
+}
+
+.demo-card h3 {
+  margin: 0;
+  padding: 3px 6px;
+  background: #e6e6e6;
+  border-bottom: 1px solid #999;
+  font: bold 11px Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.demo-card .body {
+  padding: 6px;
+  font-size: 12px;
+}
+
+.demo-card .body b {
+  font-family: "Courier New", monospace;
+}
+
+.creds-table td {
+  font-size: 11px;
+}
+
+.kv {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.kv td {
+  border-bottom: 1px dotted #ccc;
+  padding: 3px 4px;
+}
+
+.kv td.k {
+  color: #555;
+  width: 45%;
+}
+
+.kv td.v {
+  font-weight: bold;
+}
+
+.footer {
+  margin-top: 18px;
+  padding-top: 8px;
+  border-top: 1px solid #bbb;
+  color: #666;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* ---------- misc --------------------------------------------------------- */
+
+.big-balance {
+  font: bold 30px Arial, Helvetica, sans-serif;
+  color: #123;
+  letter-spacing: 0.5px;
+}
+
+.big-balance small {
+  font: normal 12px Arial, sans-serif;
+  color: #555;
+  margin-left: 4px;
+}
+
+.divider {
+  border-top: 1px solid #ccc;
+  margin: 8px 0;
+}
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 11px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.right {
+  text-align: right;
+}
+
+.center {
+  text-align: center;
+}
+
+.pad {
+  padding: 10px;
+}
